@@ -1,0 +1,488 @@
+                            ```Class 02 — OSI Model: The 7-Layer Architecture শুরু করছি।
+
+Part 01 — History of the OSI Model
+1.1 OSI Model কেন তৈরি হয়েছিল?
+আগের Class-এ আমরা একটি সমস্যা দেখেছিলাম:
+বিভিন্ন Manufacturer নিজেদের মতো Networking System তৈরি করছিল। ফলে এক System-এর সঙ্গে অন্য System-এর Communication কঠিন হয়ে যাচ্ছিল।
+
+এই সমস্যা সমাধানের জন্য একটি Common Networking Framework-এর প্রয়োজন হয়েছিল।
+এখানে আসে ISO — International Organization for Standardization।
+১৯৭০-এর দশকের শেষের দিকে ISO বিভিন্ন Networking System-এর মধ্যে Interoperability (আন্তঃকার্যক্ষমতা) বাড়ানোর জন্য একটি 
+Standardized Reference Architecture তৈরির কাজ শুরু করে।
+
+১৯৮৪ সালে OSI Reference Model আন্তর্জাতিক Standard হিসেবে প্রকাশিত হয়।
+OSI-এর পূর্ণরূপ: Open Systems Interconnection
+
+এখানে:
+- Open Systems = বিভিন্ন Vendor-এর System-এর মধ্যে Communication-এর সুযোগ।
+- Interconnection = একাধিক System-এর মধ্যে সংযোগ ও Communication।
+
+1.2 OSI কি একটি বাস্তব Networking Protocol?
+না!
+
+এটি খুব গুরুত্বপূর্ণ।
+OSI Model নিজে কোনো Protocol নয়। এটি একটি Reference Model।
+অর্থাৎ, Network Communication কীভাবে বিভিন্ন দায়িত্বে ভাগ করা যায়, সেটি বোঝানোর একটি Standardized Framework।
+
+উদাহরণ:
+তুমি যখন HTTP Request পাঠাও, তখন OSI Model-এর ৭টি Layer বাস্তবে একসঙ্গে OSI নামের কোনো Software হিসেবে কাজ করে না।
+বরং বাস্তব Networking Stack বিভিন্ন Protocol ও Technology ব্যবহার করে।
+
+আমরা OSI Model ব্যবহার করে সেগুলোকে বুঝি, Classify করি এবং Troubleshoot করি।
+
+----------------------------------------------------------------
+Layer       Name                    Main Responsibility
+----------------------------------------------------------------
+7	        Application	            Application Network Services
+6	        Presentation	        Data Representation
+5	        Session	                Session Management
+4	        Transport	            End-to-End Transport
+3	        Network	                Logical Addressing & Routing
+2	        Data Link	            Local Frame Delivery
+1	        Physical	            Signal Transmission
+----------------------------------------------------------------
+এগুলো এখন থেকে শুধু নাম হিসেবে নয়, প্রত্যেকটির আলাদা Engineering Responsibility হিসেবে বুঝব।
+
+
+
+Part 02 — Understanding the 7 Layers
+
+Layer 7 — Application Layer
+
+2.1 Application Layer কী?
+Application Layer হলো OSI Model-এর সবচেয়ে উপরের Layer।
+এটি Network Communication-এর জন্য Application-কে প্রয়োজনীয় Services এবং Protocol প্রদান করে।
+
+সহজভাবে:
+তোমার Browser যখন কোনো Website-এর সঙ্গে Communication করতে চায়, তখন HTTP-এর মতো Application Protocol ব্যবহার করে।
+
+উদাহরণ:
+GET /api/products/ HTTP/1.1
+Host: api.example.com
+
+এটি একটি HTTP Request।
+এখানে HTTP হলো Application Layer Protocol।
+
+2.2 Application Layer কী কাজ করে?
+প্রধান কাজগুলো:
+1. Application-level Network Services প্রদান।
+2. HTTP-এর মাধ্যমে Web Communication।
+3. DNS-এর মাধ্যমে Domain Name Resolution।
+4. Email Communication-এর জন্য SMTP।
+5. File Transfer-এর জন্য FTP।
+6. Application Data Exchange-এর নিয়ম নির্ধারণ।
+
+2.3 Common Protocols
+-----------------------------------------
+Protocol        Usage
+-----------------------------------------
+HTTP	        Web Communication
+HTTPS	        Secure Web Communication
+DNS	            Domain Resolution
+SMTP	        Sending Email
+FTP	            File Transfer
+SSH	            Secure Remote Access
+-----------------------------------------
+
+একটি বিষয় মনে রাখবে: SSH একটি Application Layer Protocol, আর Encryption-এর মতো নিরাপত্তা ব্যবস্থাও এর Protocol Design-এর অংশ।
+
+2.4 Backend Developer Perspective
+ধরো তোমার Django Backend-এ একটি Endpoint আছে:
+
+__code__(){
+    # GET /api/products/
+    def get_products(request):
+        products = Product.objects.all()
+        return JsonResponse({
+            "products": list(products.values())
+        })
+}
+
+এখানে Django HTTP Request গ্রহণ করছে এবং HTTP Response তৈরি করছে।
+এই Communication-এর Application Layer Protocol হলো HTTP।
+কিন্তু Django-এর এই Function নিজে TCP, IP বা Ethernet-এর কাজ করছে না।
+সেগুলো নিচের Networking Stack সামলায়।
+
+মনে রাখবে: Application Layer মানেই Django বা Browser নয়। Django এবং Browser হলো Application; HTTP হলো Application Layer Protocol।
+
+
+Layer 6 — Presentation Layer
+3.1 Presentation Layer কী?
+Presentation Layer-এর মূল দায়িত্ব হলো Data-কে এমনভাবে Represent করা, যাতে Communicating Systems Data-এর অর্থ ও Format সঠিকভাবে বুঝতে পারে।
+
+সহজভাবে:
+
+একটি System যে Format-এ Data তৈরি করেছে, অন্য System যেন সেটি বুঝতে পারে।
+3.2 এর প্রধান Responsibilities
+1. Data Translation
+
+এক Format থেকে অন্য Format-এ Data Representation পরিবর্তন।
+
+উদাহরণ:
+- Character Encoding: UTF-8
+- Data Representation: JSON, XML
+2. Encryption / Decryption
+
+Data-কে নিরাপদভাবে Represent করার জন্য Encryption ও Decryption-এর ধারণা এই Layer-এর সঙ্গে সম্পর্কিত।
+
+উদাহরণ:
+- TLS Encryption
+- Secure Data Communication
+3. Compression / Decompression
+
+Data-এর Size কমানো এবং Receiving Side-এ পুনরায় Expand করা।
+
+উদাহরণ:
+- gzip
+- Brotli
+
+3.3 Real Example
+ধরো, Django Backend Response পাঠাচ্ছে:
+{
+    "product": "Football Jersey",
+    "price": 2500,
+    "currency": "BDT"
+}
+
+এই Data JSON Format-এ Represent করা হয়েছে।
+আবার HTTPS Communication-এ TLS Data Encryption-এর দায়িত্ব পালন করে।
+একটি Technical Clarification:
+
+বাস্তব Internet Architecture-এ TLS-কে OSI Presentation Layer-এর সঙ্গে Conceptually Map করা যায়। 
+কিন্তু TLS সরাসরি OSI-এর Presentation Layer-এ Implement করা হয় না। এটি সাধারণত TCP-এর উপরে এবং HTTP-এর নিচে কাজ করে।
+
+JSON-ও OSI Presentation Layer-এর একচেটিয়া Protocol নয়। এটি Application Data Format।
+Developer Insight: Encoding, Serialization, Compression ও Encryption বুঝতে Presentation Layer-এর Concept খুব কাজে লাগে।
+
+Layer 5 — Session Layer
+4.1 Session Layer কী?
+Session Layer-এর মূল কাজ হলো দুইটি Application-এর মধ্যে Communication Session তৈরি, পরিচালনা এবং শেষ করার ধারণা প্রদান করা।
+
+সহজভাবে:
+
+Communication শুধু Data পাঠানো নয়। Communication-এর একটি Context বা Session-ও থাকতে পারে।
+4.2 এর প্রধান Responsibilities
+1. Session Establishment
+2. Session Maintenance
+3. Session Termination
+4. Dialog Control
+5. Synchronization এবং Checkpointing
+4.3 Real Example
+ধরো, তুমি একটি Remote System-এর সঙ্গে কাজ করছ SSH ব্যবহার করে।
+
+তুমি:
+1. Remote Server-এর সঙ্গে Connection তৈরি করলে।
+2. কিছু Command Execute করলে।
+3. কিছু সময় Communication চালিয়ে গেলে।
+4. শেষে Session বন্ধ করলে।
+এখানে Session Management-এর ধারণা দেখতে পাবে।
+
+আরেকটি উদাহরণ হলো Video Conferencing।
+
+একটি Meeting Session-এর মধ্যে:
+- Participant Join করে।
+- Communication চলতে থাকে।
+- Participant Leave করে।
+- Session শেষ হয়।
+তবে মনে রাখবে, বাস্তব Video Conferencing-এ Session Management-এর জন্য SIP, WebRTC এবং Application-specific mechanisms ব্যবহৃত হয়। এগুলোকে সরাসরি OSI Session Layer-এর সমান ধরে নেওয়া ঠিক নয়।
+
+4.4 Backend Developer Perspective
+
+Django-তে তুমি যখন Session ব্যবহার করো:
+request.session["user_id"] = 101
+
+এটি Django Application-এর Session Management।
+এটি OSI Session Layer-এর সরাসরি Implementation নয়।
+একই শব্দ Session ব্যবহার হলেও দুইটি Context আলাদা।
+এটি বোঝা জরুরি।
+
+
+Layer 4 — Transport Layer
+এখন থেকে Networking-এর এমন কিছু Concept শুরু হচ্ছে যেগুলো Backend Developer হিসেবে প্রতিদিন কাজে লাগবে।
+
+5.1 Transport Layer কী?
+Transport Layer-এর প্রধান দায়িত্ব হলো Source Host-এর Application Process থেকে Destination Host-এর Application Process পর্যন্ত Data Transport-এর ব্যবস্থা করা।
+
+এখানে একটি গুরুত্বপূর্ণ পার্থক্য:
+
+Network Layer মূলত Host-to-Host Delivery নিয়ে কাজ করে।
+
+Transport Layer Process-to-Process Communication-এর ব্যবস্থা করে।
+
+ধরো, তোমার Computer-এ একই সঙ্গে চলছে:
+- Browser
+- Django Development Server
+- PostgreSQL
+- Redis
+এখন Browser যদি Django Server-এর সঙ্গে Communication করতে চায়, তাহলে শুধু Computer-এর IP Address জানলেই হবে না।
+
+কোন Application বা Process-এর সঙ্গে Communication করতে হবে, সেটিও জানতে হবে।
+
+এখানে আসে Port Number।
+5.2 Port Number কী?
+Port Number হলো Transport Layer-এ ব্যবহৃত একটি Logical Identifier, যা Network Communication-কে নির্দিষ্ট Application Endpoint-এর দিকে নির্দেশ করতে সাহায্য করে।
+
+উদাহরণ:
+Server IP: 192.168.1.10
+----------------------
+Django:     Port 8000
+PostgreSQL: Port 5432
+Redis:      Port 6379
+HTTP:       Port 80
+HTTPS:      Port 443
+-----------------------
+
+একই IP Address-এ একাধিক Application বিভিন্ন Port-এ Communication করতে পারে।
+
+5.3 TCP — Transmission Control Protocol
+TCP একটি Connection-oriented Transport Protocol।
+
+এর গুরুত্বপূর্ণ বৈশিষ্ট্য:
+- Reliable Data Delivery
+- Ordered Delivery
+- Error Detection
+- Retransmission of Lost Data
+- Flow Control
+- Congestion Control
+উদাহরণ:
+
+তুমি যখন একটি Web Application-এর সঙ্গে HTTPS Communication করো, তখন সাধারণত HTTP/1.1 এবং HTTP/2 TCP ব্যবহার করে।
+5.4 UDP — User Datagram Protocol
+UDP একটি Connectionless Transport Protocol।
+
+এর বৈশিষ্ট্য:
+- Connection Establishment প্রয়োজন হয় না।
+- Delivery Guarantee নেই।
+- Ordering Guarantee নেই।
+- Retransmission নিজে থেকে করে না।
+- কম Protocol Overhead।
+উদাহরণ:
+- DNS-এর অনেক Query
+- Online Gaming
+- Real-time Media
+- VoIP
+মনে রাখবে, UDP মানেই সবসময় Faster নয়। এটি Application-এর প্রয়োজনের ওপর নির্ভর করে।
+
+5.5 TCP vs UDP
+-------------------------------------------------------------------------------------
+Feature                     TCP	                        UDP
+-------------------------------------------------------------------------------------
+Connection	                Connection-oriented	        Connectionless
+Reliability	                Built-in	                No delivery guarantee
+Ordering	                Yes	                        No
+Retransmission	            Yes	                        No built-in retransmission
+Flow Control	            Yes	                        No
+Overhead	                Higher	                    Lower
+-------------------------------------------------------------------------------------
+
+5.6 Backend Developer Perspective
+তোমার Django Server চলছে:
+
+python manage.py runserver 8000
+
+এখানে 8000 হলো Server-এর Port।
+তুমি যখন Browser থেকে Request পাঠাও:
+
+http://localhost:8000/api/products/
+
+তখন Client TCP Connection ব্যবহার করে Server-এর Port 8000-এর সঙ্গে Communication করতে পারে।
+এখন যদি Server-এর Port ভুল হয়, অথবা Port-এ কোনো Service Listen না করে, তাহলে Connection Fail হতে পারে।
+এ কারণে Transport Layer-এর Knowledge Backend Developer-এর জন্য অত্যন্ত গুরুত্বপূর্ণ।
+
+
+Layer 3 — Network Layer
+
+6.1 Network Layer কী?
+Network Layer-এর প্রধান দায়িত্ব হলো বিভিন্ন Network-এর মধ্যে Packet Forwarding এবং Logical Addressing-এর ব্যবস্থা করা।
+
+সহজভাবে:
+
+তোমার Computer যদি অন্য একটি Network-এ থাকা Server-এর সঙ্গে Communication করতে চায়, তাহলে Packet-কে কোন পথে যেতে হবে, সেই কাজের একটি বড় অংশ Network Layer-এর।
+6.2 IP Address কী?
+IP-এর পূর্ণরূপ Internet Protocol।
+
+IP Address হলো Network-এ একটি Interface-কে শনাক্ত করার জন্য ব্যবহৃত Logical Address।
+
+উদাহরণ: 192.168.1.10 ==> এটি একটি IPv4 Address।
+আরেকটি: 2001:db8::1 ==> এটি একটি IPv6 Address-এর উদাহরণ।
+
+IP Address ব্যবহার করে Network-এ Packet-এর Source এবং Destination চিহ্নিত করা হয়।
+6.3 Routing কী?
+Routing হলো Destination Network-এ পৌঁছানোর জন্য উপযুক্ত Network Path নির্বাচন করার প্রক্রিয়া।
+
+ধরো:
+
+Your Computer
+      |
+   Router A
+      |
+   Router B
+      |
+   Router C
+      |
+ Destination Server
+
+
+তোমার Computer-এর Packet Destination-এ পৌঁছানোর জন্য একাধিক Router অতিক্রম করতে পারে।
+
+প্রতিটি Router তার Routing Information অনুযায়ী পরবর্তী Hop নির্ধারণ করে।
+6.4 Network Layer-এর Responsibilities
+1. Logical Addressing
+2. Routing
+3. Packet Forwarding
+4. Fragmentation — IPv4-এর ক্ষেত্রে প্রয়োজন হতে পারে
+5. Internetwork Communication
+
+6.5 Important Protocols
+---------------------------------------------------
+Protocol	Responsibility
+---------------------------------------------------
+IPv4        Logical Addressing and Packet Delivery
+IPv6	    Next-generation IP Protocol
+ICMP	    Network Error Reporting and Diagnostics
+IPsec	    IP-layer Security
+----------------------------------------------------
+
+6.6 Backend Developer Perspective
+ধরো:
+Your Client:
+192.168.1.10
+
+Remote Server:
+203.0.113.10
+
+তোমার Client-এর Packet-কে Remote Server-এর Network-এ পৌঁছাতে হবে।
+এখানে IP Addressing এবং Routing গুরুত্বপূর্ণ।
+যদি IP Routing-এ সমস্যা হয়, তাহলে Django-এর Code ঠিক থাকলেও API Reachable নাও হতে পারে।
+
+
+Layer 2 — Data Link Layer
+7.1 Data Link Layer কী?
+Data Link Layer-এর প্রধান দায়িত্ব হলো একই Local Network Link-এ Frame Delivery-এর ব্যবস্থা করা।
+
+Network Layer যেখানে Logical IP Address ব্যবহার করে, Data Link Layer সেখানে নির্দিষ্ট Link Technology অনুযায়ী Frame এবং Link-layer Address ব্যবহার করে।
+
+Ethernet এবং Wi-Fi এর পরিচিত উদাহরণ।
+7.2 MAC Address কী?
+MAC-এর পূর্ণরূপ Media Access Control Address।
+
+Ethernet এবং Wi-Fi-এর মতো Network Technology-তে MAC Address ব্যবহার করে Local Link-এ Network Interface শনাক্ত করা হয়।
+
+উদাহরণ: 00:1A:2B:3C:4D:5E
+এটি একটি MAC Address-এর Format।
+
+একটি বিষয় মনে রাখবে:
+
+MAC Address এবং IP Address এক জিনিস নয়।
+- IP Address: Logical Network Address।
+- MAC Address: Link-layer Address।
+7.3 Frame কী?
+Data Link Layer-এ Network Layer থেকে আসা Packet-কে Encapsulate করে Frame তৈরি করা হয়।
+
+একটি Ethernet Frame-এ সাধারণত থাকে:
+- Destination MAC Address
+- Source MAC Address
+- Type/Length Field
+- Payload
+- Frame Check Sequence (FCS)
+7.4 Switch কী করে?
+একটি Ethernet Switch সাধারণত MAC Address Table ব্যবহার করে Frame-কে সঠিক Port-এর দিকে Forward করে।
+
+ধরো:
+Computer A ----\
+                Switch ---- Router
+Computer B ----/
+
+Computer A যদি Computer B-কে Local Network-এ Data পাঠায়, Switch Destination MAC Address দেখে Frame Forward করতে পারে।
+7.5 Backend Developer Perspective
+এখন প্রশ্ন:
+
+একটি Backend Developer-এর Data Link Layer জানার দরকার কেন?
+
+কারণ:
+- Local Network Connectivity Debugging।
+- ARP Resolution বোঝা।
+- Docker বা Virtual Machine Networking বুঝতে সাহায্য।
+- Switch ও Router-এর ভূমিকা আলাদা করতে পারা।
+- Packet Capture বিশ্লেষণ।
+বিশেষ করে Wireshark ব্যবহার করলে Layer 2-এর অনেক Information দেখতে পাবে।
+
+
+Layer 1 — Physical Layer
+8.1 Physical Layer কী?
+Physical Layer হলো OSI Model-এর সবচেয়ে নিচের Layer।
+
+এর প্রধান দায়িত্ব হলো Physical Medium-এর মধ্য দিয়ে Raw Bits বা Bit Representation Transmit করা।
+
+সহজভাবে:
+
+Computer-এর Data শেষ পর্যন্ত Network Medium-এর মাধ্যমে Signal হিসেবে Transmit হয়।
+
+সেটি হতে পারে:
+- Electrical Signal
+- Optical Signal
+- Radio Wave
+8.2 Physical Layer-এর Responsibilities
+1. Bit Transmission
+2. Signal Encoding
+3. Data Rate Specification
+4. Physical Connectors
+5. Transmission Medium
+6. Signal Synchronization
+
+8.3 Real-world Examples
+----------------------------------------
+Technology	        Medium
+----------------------------------------
+Ethernet Cable	    Electrical Signal
+Fiber Optic	        Light Signal
+Wi-Fi	            Radio Wave
+Coaxial Cable	    Electrical Signal
+----------------------------------------
+
+8.4 Backend Developer Perspective
+ধরো, তোমার Server-এর Ethernet Cable Disconnect হয়ে গেছে।
+
+তাহলে:
+- Django Code ঠিক থাকতে পারে।
+- Database ঠিক থাকতে পারে।
+- TCP Configuration ঠিক থাকতে পারে।
+কিন্তু Physical Network Connectivity না থাকায় Communication সম্ভব হবে না।
+
+এ কারণেই Physical Layer-এর ধারণাও গুরুত্বপূর্ণ।
+
+
+
+7. Application
+Application Network Services
+HTTP, DNS, SMTP
+
+
+6. Presentation
+Data Representation, Encryption, Compression
+Encoding, TLS conceptually, gzip
+
+
+5. Session
+Session Establishment & Management
+Session management concepts
+
+
+4. Transport
+Process-to-Process Transport
+TCP, UDP, Port
+
+
+3. Network
+Logical Addressing & Routing
+IP, ICMP
+
+
+2. Data Link
+Local Frame Delivery
+Ethernet, Wi-Fi MAC
+
+
+1. Physical
+Physical Signal Transmission
+Copper, Fiber, Radio
