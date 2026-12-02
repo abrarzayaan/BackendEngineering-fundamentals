@@ -1,0 +1,203 @@
+                                         ```Lesson 01 — The Foundation of Network Architecture
+
+Part 01 — Why Do Network Models Exist?
+প্রথমে একটা প্রশ্ন দিয়ে শুরু করি।
+
+ধরো, তুমি তোমার Computer-এ একটি Django Backend তৈরি করেছ। Backend-টি তোমার নিজের Computer-এ চলছে।
+{
+    # Django API
+    GET http://localhost:8000/api/products/
+}
+
+এখন তুমি চাও, বাংলাদেশের অন্য একটি শহরে বসে থাকা একজন User যেন তার Mobile থেকে তোমার API-তে Request পাঠাতে পারে।
+এখানে কয়েকটি বিষয় ঘটতে হবে:
+1. User-এর Mobile-কে তোমার Server খুঁজে বের করতে হবে।
+2. Mobile-কে Server-এর সঙ্গে Network Connection তৈরি করতে হবে।
+3. Request-টি Network-এর মধ্য দিয়ে যেতে হবে।
+4. তোমার Server-কে বুঝতে হবে Request কোথা থেকে এসেছে।
+5. Server-কে Response তৈরি করে আবার User-এর কাছে পাঠাতে হবে।
+এখন চিন্তা করো, এই Communication-এর দায়িত্ব কার?
+- Django?
+- Python?
+- Operating System?
+- Network Card?
+- Router?
+- Internet Service Provider?
+- TCP?
+- IP?
+
+বাস্তবে এদের সবাই কোনো না কোনোভাবে কাজ করে।
+এখানেই Network Architecture-এর প্রয়োজনীয়তা তৈরি হয়।
+
+1.1 The Problem Before Network Models
+Network Model বোঝার আগে আমাদের একটু পেছনে যেতে হবে।
+
+Computer Networking-এর শুরুর দিকে বিভিন্ন Computer System এবং Network Technology আলাদাভাবে তৈরি হচ্ছিল।
+
+প্রতিটি Manufacturer নিজের মতো করে Communication Method, Hardware এবং Protocol তৈরি করতে পারত।
+
+ফলে কয়েকটি সমস্যা দেখা দিল।
+
+Problem 01 — Compatibility
+ধরো:
+- Company A একটি Networking System তৈরি করল।
+- Company B সম্পূর্ণ আলাদা একটি Networking System তৈরি করল।
+এখন A-এর Computer যদি B-এর Computer-এর সঙ্গে Communicate করতে চায়, তাহলে তারা কীভাবে একে অপরকে বুঝবে?
+
+তাদের Communication Rules যদি আলাদা হয়, তাহলে সরাসরি Communication করা কঠিন হবে।
+
+Problem 02 — No Common Standards
+একটি System যেভাবে Data পাঠায়, অন্য System হয়তো সেভাবে Data গ্রহণ করতে পারে না।
+
+কারণ:
+- Data Format আলাদা।
+- Addressing System আলাদা।
+- Communication Rules আলাদা।
+- Hardware Interface আলাদা।
+
+Problem 03 — Complexity
+একটি Computer থেকে অন্য Computer-এ Data পাঠাতে অনেকগুলো কাজ করতে হয়।
+
+যেমন:
+- Data তৈরি করা।
+- Data Format নির্ধারণ করা।
+- Address নির্ধারণ করা।
+- Data-কে ছোট ছোট অংশে ভাগ করা।
+- Transmission-এর ব্যবস্থা করা।
+- Receiving Side-এ Data পুনরায় তৈরি করা।
+এখন যদি প্রতিটি Application-কে এই সবকিছু নিজে নিজে করতে হয়, তাহলে Software Development কতটা জটিল হয়ে যেত চিন্তা করো!
+
+এই সমস্যাগুলোর সমাধানের জন্য Networking-এ Standardized Protocol এবং Layered Architecture গুরুত্বপূর্ণ হয়ে ওঠে।
+
+1.2 The Solution — Network Models
+Network Model হলো একটি Conceptual Framework, যা Network Communication-কে বিভিন্ন Layer বা দায়িত্বের অংশে ভাগ করে বুঝতে সাহায্য করে।
+
+সহজভাবে:
+
+একটি বড় এবং জটিল কাজকে কয়েকটি ছোট, নির্দিষ্ট দায়িত্বে ভাগ করে দেওয়া।
+প্রতিটি Layer-এর নির্দিষ্ট Responsibility থাকবে।
+
+উদাহরণ:
+Layer-এর দায়িত্ব   --> কী কাজ করে
+Application      --> Application-এর Network Communication [HTTP | TLS | DNS]
+Transport        --> Process-to-Process Communication [TCP | UDP]
+Network          --> Logical Addressing ও Routing 
+Data Link        --> Local Network-এ Frame Delivery
+Physical         --> Physical Signal Transmission
+
+
+Part 02 — Why Layered Architecture?
+এখন প্রশ্ন হলো, আমরা কেন সব Networking Function এক জায়গায় না রেখে আলাদা Layer-এ ভাগ করলাম?
+
+এটি Software Engineering-এরও একটি অত্যন্ত গুরুত্বপূর্ণ Concept।
+
+
+
+2.1 Separation of Concerns
+Software Engineering-এ আমরা একটি Principle ব্যবহার করি:
+
+Separation of Concerns (SoC)
+
+অর্থাৎ, একটি System-এর বিভিন্ন Responsibility আলাদা রাখা।
+
+ধরো, তুমি একটি E-commerce Backend তৈরি করছ।
+
+তোমার Backend-এ রয়েছে:
+- Authentication
+- Product Management
+- Order Management
+- Payment Processing
+- Inventory Management
+
+এখন তুমি যদি সব Logic একটি Function-এর মধ্যে রাখো, তাহলে কী হবে?
+- Code Maintain করা কঠিন হবে।
+- Bug খুঁজে বের করা কঠিন হবে।
+- একটি Feature পরিবর্তন করলে অন্য Feature-এ সমস্যা হতে পারে।
+- Reusability কমে যাবে।
+তাই আমরা দায়িত্বগুলো আলাদা Module বা Service-এ ভাগ করি।
+
+
+
+2.2 Benefits of Layered Architecture
+
+1. Modularity
+প্রতিটি Layer তার নির্দিষ্ট কাজ করে।
+
+2. Interoperability
+Common Protocol এবং Standards অনুসরণ করলে বিভিন্ন Manufacturer-এর Device একসঙ্গে কাজ করতে পারে।
+
+3. Flexibility
+একটি Layer-এর Implementation পরিবর্তন হলেও অন্য Layer-এর কাজ সবসময় পরিবর্তন করতে হয় না, যদি তাদের Interface ও Protocol Contract ঠিক থাকে।
+
+উদাহরণ:
+তুমি Wi-Fi ব্যবহার করছ, পরে Ethernet Cable ব্যবহার করলে তোমার Django Application-এর HTTP Request লেখার পদ্ধতি পরিবর্তন করতে হয় না।
+
+4. Troubleshooting
+Communication কোথায় সমস্যা করছে তা Layer অনুযায়ী বিশ্লেষণ করা যায়।
+
+যেমন:
+- DNS কাজ করছে না?
+- TCP Connection হচ্ছে না?
+- IP Routing-এ সমস্যা?
+- Physical Cable Disconnect?
+এতে সমস্যা খুঁজে বের করা সহজ হয়।
+
+5. Standardization
+বিভিন্ন Company একই Standard অনুসরণ করে Device ও Software তৈরি করতে পারে।
+
+
+Part 03 — Protocol, Standard, Model & Interface
+এখানে চারটি শব্দ আছে যেগুলো তোমাকে পরিষ্কারভাবে বুঝতে হবে।
+
+3.1 What is a Protocol?
+Protocol হলো Communication-এর Rules বা নিয়ম।
+
+দুটি Device কীভাবে একে অপরের সঙ্গে Data Exchange করবে, সেটি Protocol নির্ধারণ করে।
+
+ধরো, তুমি একজনকে একটি চিঠি পাঠাচ্ছ।
+
+তোমাকে জানতে হবে:
+- চিঠি কীভাবে লিখবে?
+- কোথায় Address লিখবে?
+- কীভাবে পাঠাবে?
+- অপর পক্ষ কীভাবে বুঝবে?
+Networking-এও Communication-এর জন্য নির্দিষ্ট Rules প্রয়োজন।
+
+কিছু পরিচিত Protocol:
+Protocol    --  মূল দায়িত্ব
+HTTP        --  Web Communication
+HTTPS       --  Secure Web Communication
+TCP         --  Reliable Data Transport
+UDP         --  Connectionless Data Transport
+IP          --  Logical Addressing & Packet Delivery
+DNS         --  Domain Name Resolution
+Ethernet	--  Wired LAN Communication
+ARP         --  IPv4 Address থেকে Local MAC Address Resolution
+
+
+
+Class 01 Assessment
+
+1. Network Model তৈরি করার অন্যতম প্রধান উদ্দেশ্য কী?
+ 1. Computer-এর Processing Speed বাড়ানো
+ 2. Network Communication-এর Complexity কমানো এবং Standardization সহজ করা
+ 3. Database Storage বাড়ানো
+ 4. Programming Language তৈরি করা
+
+2. Protocol বলতে কী বোঝায়?
+ 1. একটি Hardware Device
+ 2. Communication-এর নির্দিষ্ট Rules
+ 3. একটি Programming Language
+ 4. একটি Database
+
+3. Layered Architecture-এর Separation of Concerns-এর সঙ্গে সবচেয়ে কাছের সম্পর্ক কোনটির?
+ 1. সব Logic একটি জায়গায় রাখা
+ 2. প্রতিটি Layer-এর নির্দিষ্ট Responsibility রাখা
+ 3. সব Layer একই কাজ করা
+ 4. Hardware বাদ দেওয়া
+
+4. তুমি Wi-Fi থেকে Ethernet-এ Switch করলে Django-এর HTTP Code পরিবর্তন করতে হয় কি?
+ 1. হ্যাঁ, সবসময়
+ 2. না, সাধারণত প্রয়োজন হয় না
+ 3. শুধু Database পরিবর্তন করতে হয়
+ 4. Django বন্ধ হয়ে যায়
