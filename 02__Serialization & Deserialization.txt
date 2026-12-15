@@ -1,0 +1,74 @@
+Serialization & Deserialization ভালোভাবে বুঝতে পারলে API, Database, Redis, Message Queue, Microservices, Distributed Systems, Caching এবং Network Communication-এর অনেক বিষয় অনেক সহজ হয়ে যাবে।
+
+আমরা বিষয়টা শুধু Python-এর syntax দিয়ে শিখব না। আমরা প্রথমে বুঝব computer-এর memory-তে data কীভাবে থাকে, 
+কেন সেই data সরাসরি অন্য জায়গায় পাঠানো যায় না, তারপর ধীরে ধীরে production-level implementation পর্যন্ত যাব।
+
+আমি তোমাকে একজন Backend Engineering mentor-এর মতো শেখাব।
+
+Serialization & Deserialization — Complete Learning Journey
+Part 1 — প্রথমে একদম Root থেকে বুঝি
+1. Serialization আসলে কী?
+একটা খুব সাধারণ scenario চিন্তা করো।
+
+ধরো, তুমি Python দিয়ে একটা application তৈরি করেছো।
+#__code__(){
+    user = {
+    "id": 101,
+    "name": "Rahim",
+    "age": 25,
+    "is_active": True
+    }
+}
+এখানে user হচ্ছে Python-এর একটি dictionary object।
+
+এই object বর্তমানে তোমার application-এর memory-তে আছে।
+
+এখন তুমি চাচ্ছ:
+1. এই data একটা file-এ save করতে।
+2. অন্য একটা server-এ পাঠাতে।
+3. Redis-এ store করতে।
+4. অন্য programming language-এর application-কে দিতে।
+এখানে একটা সমস্যা আছে।
+
+তোমার Python application যে dictionary object বুঝতে পারে, অন্য programming language বা system সরাসরি সেই Python object বুঝতে পারবে না।
+
+কারণ JavaScript, Java, C#, Go, Python — প্রত্যেকের নিজস্ব data structure এবং internal object representation রয়েছে।
+
+তাহলে সমাধান কী?
+
+আমাদের এমন একটা common representation দরকার, যেটা বিভিন্ন system বুঝতে পারবে।
+
+এখানেই আসে Serialization।
+
+
+2. Serialization কী?
+Serialization হলো কোনো data structure বা object-কে এমন একটি standardized representation-এ রূপান্তর করার প্রক্রিয়া, যেটা সহজে store অথবা transmit করা যায়।
+
+উদাহরণ:
+
+Python Object
+In-memory representation
+
+        |
+        v
+
+Serialization
+Object → Data Representation
+
+JSON Representation
+Portable data format
+
+        |
+        v
+
+Storage / Transmission
+File / API / Redis / Network
+
+খেয়াল করো, এখানে Python dictionary-কে JSON representation-এ রূপান্তর করা হয়েছে।
+এই conversion process-টাই Serialization।
+
+3. তাহলে Deserialization কী?
+Serialization-এর ঠিক উল্টো প্রক্রিয়া।
+
+অর্থাৎ, আগে থেকে serialized অবস্থায় থাকা data-কে আবার application-এর ব্যবহারযোগ্য data structure-এ রূপান্তর করাই Deserialization।
+
